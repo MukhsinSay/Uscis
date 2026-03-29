@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>USCIS N-400 Part 9 Reader</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe3ef;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+    }
+    .muted {
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    label {
+      display: block;
+      min-width: 170px;
+    }
+    .small {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+    select, input[type="range"], button {
+      width: auto;
+      padding: 10px 14px;
+      font-size: 15px;
+      cursor: pointer;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    input[type="range"] {
+      padding: 8px 0;
+    }
+    button {
+      width: auto;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    button:hover {
+      border-color: var(--accent);
+    }
+    .btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  padding: 10px 16px;
+  width: auto;
+}
+    .btn-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      background: #eef2ff;
+      color: #4338ca;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .topic {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .topic-ru {
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .question-en {
+      font-size: 31px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.3;
+      white-space: pre-line;
+    }
+    .question-ru {
+      font-size: 23px;
+      color: #374151;
+      line-height: 1.35;
+      white-space: pre-line;
+    }
+    .nav-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .progress {
+      margin-top: 12px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+    @media (max-width: 700px) {
+      body {
+        -webkit-text-size-adjust: 100%;
+      }
+      .wrap {
+        padding: 10px;
+      }
+      .card {
+        border-radius: 16px;
+        padding: 14px;
+      }
+      h1 { font-size: 20px; }
+      .small { font-size: 12px; }
+      .question-en { font-size: 23px; }
+      .question-ru { font-size: 17px; }
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        align-items: stretch;
+      }
+      .controls label:first-child {
+        grid-column: 1 / 2;
+        min-width: 0;
+      }
+      .controls label:nth-child(2) {
+        grid-column: 2 / 3;
+        min-width: 0;
+      }
+      .controls button {
+        width: 100%;
+        min-width: 0;
+        font-size: 14px;
+        padding: 10px 8px;
+      }
+      select, input[type="range"] {
+        width: 100%;
+      }
+      .nav-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .nav-row button {
+        width: 100%;
+      }
+    }
+  </style>
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>USCIS N-400 Part 9 Reader</h1>
+      
+
+      <div class="controls">
+<label>
+          <span class="small">Voice type</span>
+          <select id="voiceGender">
+            <option value="male" selected>Male voice</option>
+            <option value="female">Female voice</option>
+          </select>
+        </label>
+
+        <label>
+          <span class="small">Reading speed: <span id="speedValue">0.90</span></span>
+          <input id="voiceSpeed" type="range" min="0.60" max="1.20" step="0.02" value="0.90" />
+        </label>
+
+        <button id="speakBtn" class="btn-primary">🔊 Read question</button>
+        <button id="shuffleBtn">🔀 Shuffle: Off</button>
+        <button id="autoModeBtn">Auto mode: Off</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="badge" id="badge">Question</div>
+      <div class="topic" id="topicEn"></div>
+      <div class="topic-ru" id="topicRu"></div>
+      <div class="question-en" id="questionEn"></div>
+      <div class="question-ru" id="questionRu"></div>
+
+      <div class="nav-row">
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+
+      <div class="progress" id="progressText">1 / 1</div>
+    </div>
+  </div>
+
+<script>
+let questions = [
+  { id: "1", topicEn: "Citizenship & Voting", topicRu: "Гражданство и голосование",
+    en: "Have you EVER claimed to be a U.S. citizen (in writing or any other way)?",
+    ru: "Вы когда-либо заявляли (в письменной форме или любым другим способом), что являетесь гражданином США?",
+    suggested: "NO" },
+
+  { id: "2", topicEn: "Citizenship & Voting", topicRu: "Гражданство и голосование",
+    en: "Have you EVER registered to vote or voted in any Federal, state, or local election in the United States?",
+    ru: "Вы когда-либо регистрировались для голосования или голосовали на федеральных, штатных или местных выборах в Соединённых Штатах?",
+    suggested: "NO" },
+
+  { id: "3", topicEn: "Taxes", topicRu: "Налоги",
+    en: "Do you currently owe any overdue Federal, state, or local taxes in the United States?",
+    ru: "Есть ли у вас в настоящее время задолженность по федеральным, штатным или местным налогам в Соединённых Штатах?",
+    suggested: "NO" },
+
+  { id: "4", topicEn: "Taxes", topicRu: "Налоги",
+    en: "Since you became a lawful permanent resident, have you called yourself a “nonresident alien” on a Federal, state, or local tax return or decided not to file a tax return because you considered yourself to be a nonresident?",
+    ru: "С момента получения статуса постоянного жителя вы указывали себя как «нерезидент» в федеральной, штатной или местной налоговой декларации или не подавали декларацию, потому что считали себя нерезидентом?",
+    suggested: "NO" },
+
+  { id: "5.a", topicEn: "Political & Extremism", topicRu: "Политика и экстремизм",
+    en: "Have you EVER been a member of, involved in, or in any way associated with any Communist or totalitarian party anywhere in the world?",
+    ru: "Были ли вы когда-либо членом, участником или каким-либо образом связаны с коммунистической или тоталитарной партией в любой стране мира?",
+    suggested: "NO" },
+
+  { id: "5.b", topicEn: "Political & Extremism", topicRu: "Политика и экстремизм",
+  en: "Have you EVER advocated (supported and promoted) any of the following, or been a member of, involved in, or in any way associated with any group anywhere in the world that advocated any of the following:\n - Opposition to all organized government;\n - World communism;\n - The establishment in the United States of a totalitarian dictatorship;\n - The overthrow by force or violence or other unconstitutional means of the Government of the United States or all forms of law;\n - The unlawful assaulting or killing of any officer or officers of the Government of the United States or of any other organized government because of their official character;\n - The unlawful damage, injury, or destruction of property; or\n - Sabotage?",
+  ru: "Поддерживали ли вы когда-либо (продвигали или пропагандировали) следующее, или были членом, участником или как-либо связаны с группой, которая поддерживала следующее:\n - противостояние любой организованной власти;\n - мировой коммунизм;\n - установление тоталитарной диктатуры в Соединённых Штатах;\n - свержение правительства США силой, насилием или иными неконституционными способами;\n - незаконное нападение или убийство должностных лиц правительства США или другого государства из-за их служебного положения;\n - незаконное повреждение или уничтожение имущества;\n - диверсия?",
+  suggested: "NO" },
+
+  { id: "6.a", topicEn: "Terrorism & Violence", topicRu: "Терроризм и насилие",
+    en: "Have you EVER been a member of, involved in, or in any way associated with, or have you EVER provided money, a thing of value, services, or labor, or any other assistance or support to a group that: Used a weapon or explosive with intent to harm another person or cause damage to property?",
+    ru: "Были ли вы когда-либо членом, участником или каким-либо образом связаны с группой, или предоставляли деньги, ценности, услуги, труд или иную помощь группе, которая: использовала оружие или взрывчатку с целью причинения вреда человеку или имуществу?",
+    suggested: "NO" },
+
+  { id: "6.b", topicEn: "Terrorism & Violence", topicRu: "Терроризм и насилие",
+    en: "engaged (participated) in kidnapping, assassination, or hijacking or sabotage of an airplane, ship, vehicle, or other mode of transportation?",
+    ru: "участвовала в похищении, убийстве или угоне либо диверсии самолёта, судна, транспортного средства или другого вида транспорта?",
+    suggested: "NO" },
+
+  { id: "6.c", topicEn: "Terrorism & Violence", topicRu: "Терроризм и насилие",
+    en: "threatened, attempted (tried), conspired (planned with others), prepared, planned, advocated for, or incited (encouraged) others to commit any of the acts listed in Item Numbers 6.a. or 6.b.?",
+    ru: "угрожала, пыталась, вступала в сговор, готовила, планировала, поддерживала или поощряла других к совершению действий, указанных в пунктах 6.a. или 6.b.?",
+    suggested: "NO" },
+
+  { id: "7.a", topicEn: "Serious Crimes Against People", topicRu: "Тяжкие преступления против людей",
+    en: "Have you EVER ordered, incited, called for, committed, assisted, helped with, or otherwise participated in any of the following: Torture?",
+    ru: "Приказывали ли вы, подстрекали, призывали, совершали, помогали или иным образом участвовали в каком-либо из следующих действий: Пытки?",
+    suggested: "NO" },
+
+  { id: "7.b", topicEn: "Serious Crimes Against People", topicRu: "Тяжкие преступления против людей",
+    en: "Genocide?",
+    ru: "Геноцид?",
+    suggested: "NO" },
+
+  { id: "7.c", topicEn: "Serious Crimes Against People", topicRu: "Тяжкие преступления против людей",
+    en: "Killing or trying to kill any person?",
+    ru: "Убийство или попытка убийства любого человека?",
+    suggested: "NO" },
+
+  { id: "7.d", topicEn: "Serious Crimes Against People", topicRu: "Тяжкие преступления против людей",
+    en: "Intentionally and severely injuring or trying to injure any person?",
+    ru: "Умышленное причинение тяжкого вреда здоровью или попытка причинить такой вред?",
+    suggested: "NO" },
+
+  { id: "7.e", topicEn: "Serious Crimes Against People", topicRu: "Тяжкие преступления против людей",
+    en: "Any kind of sexual contact or activity with any person who did not consent (did not agree) or was unable to consent (could not agree), or was being forced or threatened by you or by someone else?",
+    ru: "Любые сексуальные действия с человеком без его согласия, без возможности дать согласие или под принуждением или угрозой с вашей стороны или со стороны другого лица?",
+    suggested: "NO" },
+
+  { id: "7.f", topicEn: "Serious Crimes Against People", topicRu: "Тяжкие преступления против людей",
+    en: "Not letting someone practice his or her religion?",
+    ru: "Запрещение человеку исповедовать свою религию?",
+    suggested: "NO" },
+
+  { id: "7.g", topicEn: "Serious Crimes Against People", topicRu: "Тяжкие преступления против людей",
+    en: "Causing harm or suffering to any person because of his or her race, religion, national origin, membership in a particular social group, or political opinion?",
+    ru: "Причинение вреда или страданий человеку из-за его расы, религии, национального происхождения, принадлежности к определённой социальной группе или политических взглядов?",
+    suggested: "NO" },
+
+  { id: "8.a", topicEn: "Military & Armed Groups", topicRu: "Армия и вооружённые группы",
+    en: "Have you EVER served in, been a member of, assisted (helped), or participated in any military or police unit?",
+    ru: "Служили ли вы когда-либо, были членом, помогали или участвовали в военном или полицейском подразделении?",
+    suggested: "NO" },
+
+  { id: "8.b", topicEn: "Military & Armed Groups", topicRu: "Армия и вооружённые группы",
+    en: "Have you EVER served in, been a member of, assisted (helped), or participated in any armed group (for example: paramilitary unit, self-defense unit, vigilante unit, rebel group, or guerrilla group)?",
+    ru: "Служили ли вы когда-либо, были членом, помогали или участвовали в вооружённой группе (например: парамилитарной, самообороны, дружинной, повстанческой или партизанской группе)?",
+    suggested: "NO" },
+
+  { id: "9", topicEn: "Detention & Camps", topicRu: "Тюрьмы и лагеря",
+    en: "Have you EVER worked, volunteered, or otherwise served in a place where people were detained (forced to stay), for example, a prison, jail, prison camp, detention facility, or labor camp, or have you EVER directed or participated in any other activity that involved detaining people?",
+    ru: "Работали ли вы когда-либо, были волонтёром или служили в месте, где людей удерживали (вынуждали оставаться), например в тюрьме, лагере, центре содержания или трудовом лагере, или руководили либо участвовали в иной деятельности, связанной с удержанием людей?",
+    suggested: "NO" },
+
+  { id: "10.a", topicEn: "Weapons & Training", topicRu: "Оружие и подготовка",
+    en: "Were you EVER a part of any group, or did you EVER help any group, unit, or organization that used a weapon against any person, or threatened to do so?",
+    ru: "Были ли вы частью какой-либо группы или помогали ли вы какой-либо группе, подразделению или организации, которая использовала оружие против любого человека или угрожала это сделать?",
+    suggested: "NO" },
+
+  { id: "10.b", topicEn: "Weapons & Training", topicRu: "Оружие и подготовка",
+    en: "If you answered “Yes” to Item Number 10.a., when you were part of this group, or when you helped this group, did you EVER use a weapon against another person?",
+    ru: "Если вы ответили «Да» на вопрос 10.a., когда вы были частью этой группы или помогали этой группе, использовали ли вы когда-либо оружие против другого человека?",
+    suggested: "NO" },
+
+  { id: "10.c", topicEn: "Weapons & Training", topicRu: "Оружие и подготовка",
+    en: "If you answered “Yes” to Item Number 10.a., when you were part of this group, or when you helped this group, did you EVER threaten another person that you would use a weapon against that person?",
+    ru: "Если вы ответили «Да» на вопрос 10.a., когда вы были частью этой группы или помогали этой группе, угрожали ли вы когда-либо другому человеку тем, что используете против него оружие?",
+    suggested: "NO" },
+
+  { id: "11", topicEn: "Weapons & Training", topicRu: "Оружие и подготовка",
+    en: "Have you EVER sold, provided, or transported weapons, or assisted any person in selling, providing, or transporting weapons, which you knew or believed would be used against another person?",
+    ru: "Продавали ли вы когда-либо, предоставляли или перевозили оружие, либо помогали кому-либо в продаже, предоставлении или перевозке оружия, о котором вы знали или полагали, что оно будет использовано против другого человека?",
+    suggested: "NO" },
+
+  { id: "12", topicEn: "Weapons & Training", topicRu: "Оружие и подготовка",
+    en: "Have you EVER received any weapons training, paramilitary training, or other military-type training?",
+    ru: "Проходили ли вы когда-либо какую-либо подготовку по оружию, военизированную подготовку или иную военную подготовку?",
+    suggested: "NO" },
+
+  { id: "13", topicEn: "Children in War", topicRu: "Дети в военных действиях",
+    en: "Have you EVER recruited (asked), enlisted (signed up), conscripted (required to join), or used any person under 15 years of age to serve in or help an armed group, or attempted or worked with others to do so?",
+    ru: "Вербовали ли вы когда-либо, записывали, принуждали к вступлению или использовали человека младше 15 лет для службы или помощи вооружённой группе, либо пытались сделать это или действовали совместно с другими?",
+    suggested: "NO" },
+
+  { id: "14", topicEn: "Children in War", topicRu: "Дети в военных действиях",
+    en: "Have you EVER used any person under 15 years of age to take part in hostilities or attempted or worked with others to do so?",
+    ru: "Использовали ли вы когда-либо человека младше 15 лет для участия в боевых действиях, либо пытались сделать это или действовали совместно с другими?",
+    suggested: "NO" },
+
+  { id: "15.a", topicEn: "Crimes & Arrests", topicRu: "Преступления и аресты",
+    en: "Have you EVER committed, agreed to commit, asked someone else to commit, helped commit, or tried to commit a crime or offense for which you were NOT arrested?",
+    ru: "Совершали ли вы когда-либо, соглашались совершить, просили кого-то совершить, помогали совершить или пытались совершить преступление или правонарушение, за которое вас не арестовали?",
+    suggested: "NO" },
+
+  { id: "15.b", topicEn: "Crimes & Arrests", topicRu: "Преступления и аресты",
+    en: "Have you EVER been arrested, cited, detained, or confined by any law enforcement officer, military official (in the U.S. or elsewhere), or immigration official for any reason, or been charged with a crime or offense?",
+    ru: "Были ли вы когда-либо арестованы, получили ли повестку, были задержаны или помещены под стражу сотрудником правоохранительных органов, военным должностным лицом (в США или в другой стране) либо иммиграционным должностным лицом по любой причине, или были обвинены в преступлении или правонарушении?",
+    suggested: "YES" },
+
+  { id: "16", topicEn: "Crimes & Arrests", topicRu: "Преступления и аресты",
+    en: "If you received a suspended sentence, were placed on probation, or were paroled, have you completed the probation or parole?",
+    ru: "Если вы получили условный приговор, были помещены на пробацию или освобождены условно-досрочно, завершили ли вы пробацию или условно-досрочное освобождение?",
+    suggested: "NO" },
+
+  { id: "17.a", topicEn: "Moral & Immigration Violations", topicRu: "Нарушения морали и иммиграции",
+    en: "Have you EVER engaged in prostitution, attempted to procure or import prostitutes or persons for the purpose of prostitution, or received any proceeds or money from prostitution?",
+    ru: "Занимались ли вы когда-либо проституцией, пытались ли организовать или ввезти проституток или лиц для проституции, либо получали какой-либо доход или деньги от проституции?",
+    suggested: "NO" },
+
+  { id: "17.b", topicEn: "Moral & Immigration Violations", topicRu: "Нарушения морали и иммиграции",
+    en: "Have you EVER manufactured, cultivated, produced, distributed, dispensed, or sold, or smuggled (trafficked) any controlled substances, illegal drugs, narcotics, or drug paraphernalia?",
+    ru: "Производили ли вы когда-либо, выращивали, изготавливали, распространяли, отпускали или продавали, либо перевозили (контрабандой) какие-либо контролируемые вещества, запрещённые наркотики, наркотические средства или предметы, связанные с употреблением наркотиков?",
+    suggested: "NO" },
+
+  { id: "17.c", topicEn: "Moral & Immigration Violations", topicRu: "Нарушения морали и иммиграции",
+    en: "Have you EVER been married to more than one person at the same time?",
+    ru: "Были ли вы когда-либо одновременно женаты или замужем более чем за одним человеком?",
+    suggested: "NO" },
+
+  { id: "17.d", topicEn: "Moral & Immigration Violations", topicRu: "Нарушения морали и иммиграции",
+    en: "Have you EVER married someone in order to obtain an immigration benefit?",
+    ru: "Вступали ли вы когда-либо в брак с кем-либо с целью получения иммиграционной выгоды?",
+    suggested: "NO" },
+
+  { id: "17.e", topicEn: "Moral & Immigration Violations", topicRu: "Нарушения морали и иммиграции",
+    en: "Have you EVER helped anyone to enter, or try to enter, the United States illegally?",
+    ru: "Помогали ли вы когда-либо кому-либо въехать или попытаться въехать в Соединённые Штаты незаконно?",
+    suggested: "NO" },
+
+  { id: "17.f", topicEn: "Moral & Immigration Violations", topicRu: "Нарушения морали и иммиграции",
+    en: "Have you EVER gambled illegally or received income from illegal gambling?",
+    ru: "Участвовали ли вы когда-либо в незаконных азартных играх или получали доход от незаконных азартных игр?",
+    suggested: "NO" },
+
+  { id: "17.g", topicEn: "Moral & Immigration Violations", topicRu: "Нарушения морали и иммиграции",
+    en: "Have you EVER failed to support your dependents (pay child support or alimony)?",
+    ru: "Не выполняли ли вы когда-либо обязанность по содержанию ваших иждивенцев (не платили алименты на ребёнка или супруга)?",
+    suggested: "NO" },
+
+  { id: "17.h", topicEn: "Moral & Immigration Violations", topicRu: "Нарушения морали и иммиграции",
+    en: "Have you EVER made any misrepresentation to obtain any public benefit in the United States?",
+    ru: "Предоставляли ли вы когда-либо ложную информацию для получения какого-либо государственного пособия в Соединённых Штатах?",
+    suggested: "NO" },
+
+  { id: "18", topicEn: "Fraud & Lies", topicRu: "Обман и ложь",
+    en: "Have you EVER given any U.S. Government officials any information or documentation that was false, fraudulent, or misleading?",
+    ru: "Давали ли вы когда-либо должностным лицам правительства США какую-либо информацию или документы, которые были ложными, мошенническими или вводящими в заблуждение?",
+    suggested: "NO" },
+
+  { id: "19", topicEn: "Fraud & Lies", topicRu: "Обман и ложь",
+    en: "Have you EVER lied to any U.S. Government official to gain entry or admission into the United States or to gain immigration benefits while in the United States?",
+    ru: "Лгали ли вы когда-либо какому-либо должностному лицу правительства США, чтобы въехать или быть допущенным в Соединённые Штаты, либо чтобы получить иммиграционные льготы, находясь в Соединённых Штатах?",
+    suggested: "NO" },
+
+  { id: "20", topicEn: "Deportation", topicRu: "Депортация",
+    en: "Have you EVER been placed in removal, rescission, or deportation proceedings?",
+    ru: "Были ли вы когда-либо участником процесса удаления, аннулирования статуса или депортации?",
+    suggested: "NO" },
+
+  { id: "21", topicEn: "Deportation", topicRu: "Депортация",
+    en: "Have you EVER been removed or deported from the United States?",
+    ru: "Были ли вы когда-либо удалены или депортированы из Соединённых Штатов?",
+    suggested: "NO" },
+
+  { id: "22.a", topicEn: "Selective Service", topicRu: "Воинский учёт",
+    en: "Are you a male who lived in the United States at any time between your 18th and 26th birthdays?",
+    ru: "Являетесь ли вы мужчиной, который проживал в Соединённых Штатах в любой момент между 18-летием и 26-летием?",
+    suggested: "NO" },
+
+  { id: "22.b", topicEn: "Selective Service", topicRu: "Воинский учёт",
+    en: "If you answered “Yes” to Item Number 22.a., did you register for the Selective Service?",
+    ru: "Если вы ответили «Да» на вопрос 22.a., зарегистрировались ли вы в системе Selective Service?",
+    suggested: "NO" },
+
+  { id: "23", topicEn: "U.S. Military", topicRu: "Армия США",
+    en: "Have you EVER left the United States to avoid being drafted in the U.S. armed forces?",
+    ru: "Покидали ли вы когда-либо Соединённые Штаты, чтобы избежать призыва в вооружённые силы США?",
+    suggested: "NO" },
+
+  { id: "24", topicEn: "U.S. Military", topicRu: "Армия США",
+    en: "Have you EVER applied for any kind of exemption from military service in the U.S. armed forces?",
+    ru: "Подавали ли вы когда-либо заявление на освобождение от военной службы в вооружённых силах США?",
+    suggested: "NO" },
+
+  { id: "25", topicEn: "U.S. Military", topicRu: "Армия США",
+    en: "Have you EVER served in the U.S. armed forces?",
+    ru: "Служили ли вы когда-либо в вооружённых силах США?",
+    suggested: "NO" },
+
+  { id: "30.a", topicEn: "Titles & Nobility", topicRu: "Титулы и дворянство",
+    en: "Do you now have, or did you EVER have, a hereditary title or an order of nobility in any foreign country?",
+    ru: "Есть ли у вас сейчас или был ли когда-либо наследственный титул или дворянский статус в какой-либо иностранной стране?",
+    suggested: "NO" },
+
+  { id: "31", topicEn: "Oath & Loyalty", topicRu: "Присяга и лояльность",
+    en: "Do you support the Constitution and form of Government of the United States?",
+    ru: "Поддерживаете ли вы Конституцию и форму правления Соединённых Штатов?",
+    suggested: "YES" },
+
+  { id: "32", topicEn: "Oath & Loyalty", topicRu: "Присяга и лояльность",
+    en: "Do you understand the full Oath of Allegiance to the United States?",
+    ru: "Понимаете ли вы полную присягу верности Соединённым Штатам?",
+    suggested: "YES" },
+
+  { id: "33", topicEn: "Oath & Loyalty", topicRu: "Присяга и лояльность",
+    en: "Are you unable to take the Oath of Allegiance because of a physical or developmental disability or mental impairment?",
+    ru: "Не можете ли вы принять присягу верности из-за физического, психического или умственного нарушения?",
+    suggested: "NO" },
+
+  { id: "34", topicEn: "Oath & Loyalty", topicRu: "Присяга и лояльность",
+    en: "Are you willing to take the full Oath of Allegiance to the United States?",
+    ru: "Готовы ли вы принять полную присягу верности Соединённым Штатам?",
+    suggested: "YES" },
+
+  { id: "35", topicEn: "Oath & Loyalty", topicRu: "Присяга и лояльность",
+    en: "If the law requires it, are you willing to bear arms (carry weapons) on behalf of the United States?",
+    ru: "Если закон этого потребует, готовы ли вы носить оружие от имени Соединённых Штатов?",
+    suggested: "YES" },
+
+  { id: "36", topicEn: "Oath & Loyalty", topicRu: "Присяга и лояльность",
+    en: "If the law requires it, are you willing to perform noncombatant services in the U.S. armed forces?",
+    ru: "Если закон этого потребует, готовы ли вы выполнять небоевую службу в вооружённых силах США?",
+    suggested: "YES" },
+
+  { id: "37", topicEn: "Oath & Loyalty", topicRu: "Присяга и лояльность",
+    en: "If the law requires it, are you willing to perform work of national importance under civilian direction?",
+    ru: "Если закон этого потребует, готовы ли вы выполнять работу государственной важности под гражданским руководством?",
+    suggested: "YES" }
+];
+
+let currentIndex = 0;
+let spokenVoices = [];
+let autoMode = false;
+let autoTimer = null;
+let isShuffled = false;
+
+const els = {
+  badge: document.getElementById('badge'),
+  topicEn: document.getElementById('topicEn'),
+  topicRu: document.getElementById('topicRu'),
+  questionEn: document.getElementById('questionEn'),
+  questionRu: document.getElementById('questionRu'),
+  progressText: document.getElementById('progressText'),
+  voiceGender: document.getElementById('voiceGender'),
+  voiceSpeed: document.getElementById('voiceSpeed'),
+  speedValue: document.getElementById('speedValue'),
+  speakBtn: document.getElementById('speakBtn'),
+  shuffleBtn: document.getElementById('shuffleBtn'),
+  autoModeBtn: document.getElementById('autoModeBtn'),
+  prevBtn: document.getElementById('prevBtn'),
+  nextBtn: document.getElementById('nextBtn')
+};
+
+function loadVoices() {
+  spokenVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+}
+loadVoices();
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function pickVoice(langPrefix) {
+  const voices = spokenVoices || [];
+  const gender = els.voiceGender.value;
+
+  if (langPrefix === 'en') {
+    const malePreferred = ['Microsoft Guy', 'Google UK English Male', 'David'];
+    const femalePreferred = ['Microsoft Aria', 'Microsoft Jenny', 'Google US English', 'Samantha'];
+    const preferred = gender === 'male' ? malePreferred : femalePreferred;
+
+    for (const name of preferred) {
+      const v = voices.find(v => v.name && v.name.includes(name));
+      if (v) return v;
+    }
+    return voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang && v.lang.startsWith('en')) || null;
+  }
+
+  if (langPrefix === 'ru') {
+    const malePreferred = ['Microsoft Pavel'];
+    const femalePreferred = ['Microsoft Irina', 'Google русский'];
+    const preferred = gender === 'male' ? malePreferred : femalePreferred;
+
+    for (const name of preferred) {
+      const v = voices.find(v => v.name && v.name.includes(name));
+      if (v) return v;
+    }
+    return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ru')) || null;
+  }
+
+  return null;
+}
+
+function speakText(text, langPrefix = 'en') {
+  return new Promise(resolve => {
+    if (!('speechSynthesis' in window)) return resolve();
+
+    const utter = new SpeechSynthesisUtterance(text);
+    const speed = parseFloat(els.voiceSpeed.value || '0.90');
+
+    utter.voice = pickVoice(langPrefix);
+    utter.lang = langPrefix === 'ru' ? 'ru-RU' : 'en-US';
+    utter.rate = langPrefix === 'ru' ? Math.min(speed + 0.02, 1.2) : speed;
+    utter.pitch = els.voiceGender.value === 'male' ? 0.95 : 1.0;
+    utter.volume = 1;
+    utter.onend = resolve;
+    utter.onerror = resolve;
+
+    window.speechSynthesis.speak(utter);
+  });
+}
+
+function pause(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function shuffleArray(arr) {
+  const groupedPrefixes = ["5.", "6.", "7.", "8.", "10.", "15.", "17.", "22."];
+
+  const blocks = [];
+  const used = new Set();
+
+  for (let i = 0; i < arr.length; i++) {
+    if (used.has(i)) continue;
+
+    const item = arr[i];
+    const prefix = groupedPrefixes.find(p => item.id.startsWith(p));
+
+    if (prefix) {
+      const block = [];
+      for (let j = i; j < arr.length; j++) {
+        if (!used.has(j) && arr[j].id.startsWith(prefix)) {
+          block.push(arr[j]);
+          used.add(j);
+        }
+      }
+      blocks.push(block);
+    } else {
+      blocks.push([item]);
+      used.add(i);
+    }
+  }
+
+  for (let i = blocks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
+  }
+
+  return blocks.flat();
+}
+
+
+async function speakCurrent() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (autoTimer) {
+    clearTimeout(autoTimer);
+    autoTimer = null;
+  }
+
+  const q = questions[currentIndex];
+  await speakText(q.en, 'en');
+
+  if (autoMode && currentIndex < questions.length - 1) {
+    autoTimer = setTimeout(() => {
+      currentIndex++;
+      
+
+render();
+      speakCurrent();
+    }, 2000);
+  }
+}
+
+function render() {
+  const q = questions[currentIndex];
+  els.badge.textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+  els.topicEn.textContent = q.topicEn || '';
+  els.topicRu.textContent = q.topicRu ? `👉 ${q.topicRu}` : '';
+  els.questionEn.innerHTML = `<strong>${q.id}.</strong> ${q.en}`;
+  els.questionRu.innerHTML = q.ru ? `👉 <strong>${q.id}.</strong> ${q.ru}` : '';
+  els.progressText.textContent = `${currentIndex + 1} / ${questions.length}`;
+
+  els.prevBtn.disabled = currentIndex === 0;
+  els.nextBtn.disabled = currentIndex === questions.length - 1;
+}
+
+function updateAutoModeButton() {
+  if (autoMode) {
+    els.autoModeBtn.classList.add('btn-active');
+    els.autoModeBtn.textContent = 'Auto mode: On';
+  } else {
+    els.autoModeBtn.classList.remove('btn-active');
+    els.autoModeBtn.textContent = 'Auto mode: Off';
+  }
+}
+
+els.speakBtn.addEventListener('click', () => {
+  autoMode = false;
+  updateAutoModeButton();
+  speakCurrent();
+});
+
+els.autoModeBtn.addEventListener('click', () => {
+  autoMode = !autoMode;
+  updateAutoModeButton();
+
+  if (!autoMode) {
+    if (autoTimer) {
+      clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    return;
+  }
+
+  speakCurrent();
+});
+
+els.prevBtn.addEventListener('click', () => {
+  if (currentIndex > 0) {
+    autoMode = false;
+    updateAutoModeButton();
+    currentIndex--;
+    render();
+    setTimeout(() => speakCurrent(), 150);
+  }
+});
+
+els.nextBtn.addEventListener('click', () => {
+  if (currentIndex < questions.length - 1) {
+    autoMode = false;
+    updateAutoModeButton();
+    currentIndex++;
+    render();
+    setTimeout(() => speakCurrent(), 150);
+  }
+});
+
+els.voiceSpeed.addEventListener('input', () => {
+  els.speedValue.textContent = Number(els.voiceSpeed.value).toFixed(2);
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+});
+
+els.voiceGender.addEventListener('change', () => {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+});
+
+els.shuffleBtn.addEventListener('click', () => {
+  isShuffled = !isShuffled;
+
+  if (isShuffled) {
+    els.shuffleBtn.classList.add('btn-active');
+    els.shuffleBtn.textContent = '🔀 Shuffle: On';
+  } else {
+    els.shuffleBtn.classList.remove('btn-active');
+    els.shuffleBtn.textContent = '🔀 Shuffle: Off';
+  }
+
+  autoMode = false;
+  updateAutoModeButton();
+
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (autoTimer) {
+    clearTimeout(autoTimer);
+    autoTimer = null;
+  }
+
+  questions = shuffleArray(questions);
+  currentIndex = 0;
+  render();
+});
+
+updateAutoModeButton();
+render();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+</script>
+
+</body>
+</html>
